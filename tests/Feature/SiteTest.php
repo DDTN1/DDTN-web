@@ -364,4 +364,37 @@ class SiteTest extends TestCase
         $this->post('/logg-inn', ['login' => self::fnr(1), 'password' => 'nyttpassord99'])->assertSessionHasNoErrors();
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_unapproved_member_sees_only_public_content_until_admin_approves(): void
+    {
+        $this->article(['slug' => 'apen', 'title' => 'Apen artikkel']);
+        $this->article(['slug' => 'intern', 'title' => 'Intern artikkel', 'visibility' => 'members']);
+        $event = $this->event(['visibility' => 'members', 'title' => 'Internt arrangement']);
+        $album = Album::create(['title' => 'Internt album', 'visibility' => 'members']);
+        $profile = $this->user(['visibility' => 'members']);
+        $applicant = $this->identified(1, ['status' => 'pending', 'visibility' => 'public']);
+        $internal = ['/artikler/intern', "/arrangementer/$event->id", "/galleri/$album->id", "/medlemmer/$profile->id"];
+        $login = ['login' => self::fnr(1), 'password' => 'password'];
+
+        $this->post('/logg-inn', $login)->assertSessionHasErrors('login');
+        $this->assertGuest();
+        $this->get('/artikler')->assertSee('Apen artikkel')->assertDontSee('Intern artikkel');
+        foreach ($internal as $url) {
+            $this->get($url)->assertNotFound();
+        }
+        $this->get('/medlemmer')->assertRedirect('/logg-inn');
+        $this->get("/medlemmer/$applicant->id")->assertNotFound();
+
+        // En redaktør kan ikke godkjenne, bare en administrator.
+        $approve = ['role' => 'member', 'status' => 'active'];
+        $this->actingAs($this->user(['role' => 'editor']))->put("/admin/medlemmer/$applicant->id", $approve)->assertForbidden();
+        $this->assertSame('pending', $applicant->fresh()->status);
+        $this->actingAs($this->user(['role' => 'admin']))->put("/admin/medlemmer/$applicant->id", $approve);
+        $this->post('/logg-ut');
+
+        $this->post('/logg-inn', $login)->assertSessionHasNoErrors();
+        foreach ($internal as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
 }
