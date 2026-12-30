@@ -31,6 +31,19 @@ class Article extends Model
         $query->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
+    /** Alle ordene må finnes i tittel, ingress eller tekst. */
+    public function scopeSearch(Builder $query, string $search): void
+    {
+        foreach (array_slice(preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY), 0, 8) as $word) {
+            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($word)).'%';
+            $query->where(function (Builder $q) use ($like) {
+                foreach (['title', 'excerpt', 'body'] as $column) {
+                    $q->orWhereRaw("LOWER($column) LIKE ? ESCAPE '!'", [$like]);
+                }
+            });
+        }
+    }
+
     public function visibleTo(?User $viewer): bool
     {
         if ($viewer?->isEditor()) {

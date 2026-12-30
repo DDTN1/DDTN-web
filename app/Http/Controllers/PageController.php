@@ -54,8 +54,13 @@ class PageController extends Controller
 
     public function articles(Request $request)
     {
+        $search = is_string($request->query('sok')) ? mb_substr(trim($request->query('sok')), 0, 100) : '';
+
         return view('pages.articles', [
-            'articles' => Article::published()->visibleTo($request->user())->latest('published_at')->paginate(9),
+            'search' => $search,
+            'articles' => Article::published()->visibleTo($request->user())
+                ->when($search !== '', fn ($q) => $q->search($search))
+                ->latest('published_at')->paginate(9)->withQueryString(),
         ]);
     }
 

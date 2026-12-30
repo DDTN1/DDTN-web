@@ -397,4 +397,28 @@ class SiteTest extends TestCase
             $this->get($url)->assertOk();
         }
     }
+
+    public function test_article_search_respects_visibility(): void
+    {
+        $this->article(['slug' => 'a', 'title' => 'Stjernen forklart', 'body' => 'Fem farger, 100% ekte']);
+        $this->article(['slug' => 'b', 'title' => 'Pilegrimsferden', 'body' => 'April']);
+        $this->article(['slug' => 'c', 'title' => 'Intern om stjernen', 'visibility' => 'members']);
+        $this->article(['slug' => 'd', 'title' => 'Utkast om stjernen', 'published_at' => null]);
+        $this->get('/artikler?sok=STJERNEN+farger')->assertSee('Stjernen forklart')->assertDontSee('Pilegrimsferden');
+        $this->get('/artikler?sok=stjernen')->assertSee('1 treff')->assertDontSee('Intern om')->assertDontSee('Utkast om');
+        $this->get('/artikler?sok=%25')->assertSee('1 treff');
+        $this->get('/artikler?sok[]=x')->assertOk();
+        $this->actingAs($this->user())->get('/artikler?sok=stjernen')->assertSee('2 treff');
+    }
+
+    public function test_prepared_articles_are_imported_once_as_drafts(): void
+    {
+        $this->artisan('ddtn:articles')->assertSuccessful();
+        $this->assertSame(4, Article::whereNull('published_at')->count());
+        Article::firstWhere('slug', 'hvem-er-druserne')->update(['title' => 'Endret']);
+        $this->artisan('ddtn:articles');
+        $this->assertSame([4, 'Endret'], [Article::count(), Article::firstWhere('slug', 'hvem-er-druserne')->title]);
+        $this->get('/artikler/hvem-er-druserne')->assertNotFound();
+        $this->actingAs($this->user(['role' => 'editor']))->get('/artikler/hvem-er-druserne')->assertOk()->assertSee('Det begynte i Kairo');
+    }
 }

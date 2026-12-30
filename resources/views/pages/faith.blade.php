@@ -2,13 +2,14 @@
     <div class="wrap page">
         <h1>Kort om drusisk tro</h1>
         @foreach ([
-            ['flagg.png', 'Det drusiske flagget', 'Enhetens folk (ahl al-tawḥīd)', 'Drusere omtaler seg som ahl al-tawḥīd, Enhetens folk. Gud forstås som én, udelelig og uten form eller menneskelige egenskaper.'],
-            ['nabi-shuayb.jpg', 'Helligdommen Nabi Shuayb', 'Etikk i sentrum', 'Troen legger stor vekt på moral, ærlighet, respekt og ansvar. Menneskets verdi måles etter handling og hvordan man behandler andre.'],
-            ['fellesskap.jpg', 'Drusisk fellesskap', 'Fellesskap og identitet', 'Tradisjoner handler ofte om samhold, gjestfrihet og å bevare kulturarv. Drusisk religion er tradisjonelt lukket, og identiteten føres videre i familier.'],
-            ['nabi-ayoub.jpg', 'Helligdommen Nabi Ayoub', 'Historisk bakgrunn', 'Drusisk tro oppstod i Midtøsten på 1000-tallet og utviklet seg til et eget religiøst fellesskap. Historisk har drusere ofte levd som minoritet og derfor beskyttet sin tro og kultur.'],
-            ['suwayda.jpg', 'Suwayda i Syria', 'Hvor drusere bor', 'De fleste drusere bor i Syria, Libanon, Israel og Jordan. Det finnes også drusere i Europa, Amerika og Australia, og et mindre fellesskap i Norge.'],
+            ['flagg.png', 'Det drusiske flagget', 'Gud er én', 'Druserne kaller seg al-Muwahhidun, de som bekjenner Guds enhet. Gud er én, udelelig og uten menneskelig form. De fem fargene i flagget og stjernen står for fem prinsipper: fornuften, sjelen, ordet, årsaken og virkningen.'],
+            ['nabi-shuayb.jpg', 'Helligdommen Nabi Shuayb', 'Etikk i sentrum', 'Å snakke sant er det første budet i drusisk tro. Det andre er å beskytte og hjelpe hverandre. Troen måles i handling: hvordan du lever, og hvordan du behandler andre.'],
+            ['fellesskap.jpg', 'Drusisk fellesskap', 'Fellesskap og identitet', 'Man blir druser ved å bli født inn i fellesskapet, og druserne driver ikke misjon. Noen er innviet og studerer skriftene. De kalles uqqal, og både kvinner og menn kan bli det. Gjestfrihet og samhold er felles for alle.'],
+            ['nabi-ayoub.jpg', 'Helligdommen Nabi Ayoub', 'Historisk bakgrunn', 'Læren ble forkynt i Kairo fra 1017 og spredte seg til fjellene i dagens Libanon og Syria. I 1043 ble det slått fast at ingen nye skulle tas opp. Siden har druserne levd som minoritet og tatt vare på troen i sine egne samfunn.'],
+            ['suwayda.jpg', 'Suwayda i Syria', 'Hvor drusere bor', 'De fleste bor i Syria og Libanon. Det er også drusiske samfunn i Israel, på Golanhøydene, i Jordan og i mange andre land, blant dem Venezuela og USA. Anslagene for hele verden går fra 800 000 til to millioner. I Norge er fellesskapet mindre.'],
         ] as [$image, $alt, $heading, $text])
             <section class="split topic"><img src="{{ asset('images/'.$image) }}" alt="{{ $alt }}" loading="lazy"><div><h2>{{ $heading }}</h2><p>{{ $text }}</p></div></section>
         @endforeach
+        <p><a class="btn" href="{{ route('articles') }}">Les mer i artiklene</a></p>
     </div>
 </x-layout>

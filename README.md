@@ -24,6 +24,8 @@ Eksempelbrukere (bare lokalt): `admin@example.test`, `redaktor@example.test`, `m
 
 Tester: `php artisan test`
 
+Artiklene i `resources/content/articles` legges inn som utkast med `php artisan ddtn:articles`.
+
 ## Produksjon
 
 1. Domenet må peke på mappen `public/`, aldri på prosjektmappen.
