@@ -421,4 +421,14 @@ class SiteTest extends TestCase
         $this->get('/artikler/hvem-er-druserne')->assertNotFound();
         $this->actingAs($this->user(['role' => 'editor']))->get('/artikler/hvem-er-druserne')->assertOk()->assertSee('Det begynte i Kairo');
     }
+
+    public function test_faith_page_is_editable_and_links_only_to_published_articles(): void
+    {
+        $this->artisan('ddtn:articles');
+        $this->get('/drusisk-tro')->assertOk()->assertSee('Gud er én')->assertSee('nabi-shuayb.jpg')->assertDontSee('Les artikkelen');
+        Article::firstWhere('slug', 'den-drusiske-stjernen')->forceFill(['published_at' => now()->subHour()])->save();
+        $this->get('/drusisk-tro')->assertSee('/artikler/den-drusiske-stjernen')->assertDontSee('/artikler/hvem-er-druserne');
+        $this->actingAs($this->user(['role' => 'admin']))->put('/admin/sider/drusisk-tro', ['body' => "Innledning\r\n\r\n## Ny del\r\n\r\nNy <b>tekst</b>\r\n\r\n## Fellesskapet\r\n\r\nMer"])->assertSessionHasNoErrors();
+        $this->get('/drusisk-tro')->assertOk()->assertSee('<h2>Ny del</h2>', false)->assertSee('fellesskap.jpg')->assertDontSee('Gud er én')->assertDontSee('<b>', false);
+    }
 }

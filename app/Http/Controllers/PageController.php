@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Photo;
 use App\Models\User;
 use App\Support\ImageStore;
+use App\Support\Markdown;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -28,6 +29,32 @@ class PageController extends Controller
     public function page(string $slug)
     {
         return view('pages.page', ['page' => Page::current($slug)]);
+    }
+
+    /** Hver mellomtittel (##) blir en del av siden. Bilde og artikkel velges ut fra tittelen. */
+    public function faith(Request $request)
+    {
+        $extras = [
+            'Gud er én' => [['nabi-ayoub.jpg', 'Helligdommen Nabi Ayoub'], 'hvem-er-druserne'],
+            'Stjernen og de fem fargene' => [['flagg.png', 'Det drusiske flagget'], 'den-drusiske-stjernen'],
+            'Fellesskapet' => [['fellesskap.jpg', 'Drusiske menn med tradisjonelle hodeplagg'], null],
+            'Hellige steder' => [['nabi-shuayb.jpg', 'Helligdommen Nabi Shuayb'], 'ziyarat-al-nabi-shuayb'],
+            'Hvor drusere bor' => [['suwayda.jpg', 'Suwayda i Syria'], null],
+            'Historien' => [null, 'sultan-pasha-al-atrash'],
+        ];
+        $parts = preg_split('/^##[ \t]+(.+?)[ \t]*\R/mu', Page::current('drusisk-tro')->body."\n", -1, PREG_SPLIT_DELIM_CAPTURE);
+        $articles = Article::published()->visibleTo($request->user())
+            ->whereIn('slug', array_filter(array_column($extras, 1)))->get()->keyBy('slug');
+
+        return view('pages.faith', [
+            'intro' => Markdown::html($parts[0]),
+            'sections' => collect(array_chunk(array_slice($parts, 1), 2))->map(fn ($part) => [
+                'title' => $part[0],
+                'html' => Markdown::html($part[1]),
+                'image' => $extras[$part[0]][0] ?? null,
+                'article' => $articles->get($extras[$part[0]][1] ?? ''),
+            ]),
+        ]);
     }
 
     public function sitemap()

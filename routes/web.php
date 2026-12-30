@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/om-oss', [PageController::class, 'page'])->defaults('slug', 'om-oss')->name('about');
 Route::get('/vedtekter', [PageController::class, 'page'])->defaults('slug', 'vedtekter')->name('statutes');
-Route::view('/drusisk-tro', 'pages.faith')->name('faith');
+Route::get('/drusisk-tro', [PageController::class, 'faith'])->name('faith');
 Route::get('/personvern', [PageController::class, 'page'])->defaults('slug', 'personvern')->name('privacy');
 Route::get('/artikler', [PageController::class, 'articles'])->name('articles');
 Route::get('/artikler/{article:slug}', [PageController::class, 'article'])->name('article');

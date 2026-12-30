@@ -11,7 +11,7 @@ use Illuminate\Support\HtmlString;
 #[Fillable(['slug', 'body'])]
 class Page extends Model
 {
-    public const TITLES = ['om-oss' => 'Om oss', 'vedtekter' => 'Vedtekter', 'personvern' => 'Personvern'];
+    public const TITLES = ['om-oss' => 'Om oss', 'drusisk-tro' => 'Drusisk tro', 'vedtekter' => 'Vedtekter', 'personvern' => 'Personvern'];
 
     public static function current(string $slug): self
     {
