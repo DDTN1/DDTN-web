@@ -1,0 +1,1 @@
+<x-layout title="Ingen tilgang"><div class="wrap narrow page"><h1>Ingen tilgang</h1><p class="lead">Du har ikke tilgang til denne siden.</p><p><a class="btn" href="/">Til forsiden</a></p></div></x-layout>

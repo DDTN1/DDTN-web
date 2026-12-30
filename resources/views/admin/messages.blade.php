@@ -1,0 +1,4 @@
+<x-admin title="Meldinger">@if ($messages->isEmpty())<p class="empty">Ingen meldinger.</p>@endif
+    @foreach ($messages as $m)<article class="message {{ $m->read_at ? '' : 'unread' }}"><h2>{{ $m->name }}@unless ($m->read_at)<span class="tag">Ny</span>@endunless</h2><p class="meta"><a href="mailto:{{ $m->email }}">{{ $m->email }}</a> · {{ $m->created_at->format('d.m.Y H:i') }}</p><p class="pre" dir="auto">{{ $m->message }}</p>
+        <div class="row-actions"><form method="post" action="{{ route('admin.messages.update', $m) }}">@csrf @method('put')<button class="link">{{ $m->read_at ? 'Merk som ulest' : 'Merk som lest' }}</button></form><form method="post" action="{{ route('admin.messages.destroy', $m) }}" data-confirm="Slette meldingen?">@csrf @method('delete')<button class="link red">Slett</button></form></div></article>@endforeach
+    {{ $messages->links() }}</x-admin>

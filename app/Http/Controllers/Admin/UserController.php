@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use Throwable;
+
+class UserController extends Controller
+{
+    public function index(Request $request)
+    {
+        $search = $request->string('sok')->trim()->limit(100, '')->toString();
+        $status = $request->query('status');
+
+        return view('admin.users', [
+            'users' => User::query()
+                ->when(is_string($status) && isset(User::STATUSES[$status]), fn ($q) => $q->where('status', $status))
+                ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->whereLike('name', "%$search%")->orWhereLike('email', "%$search%")))
+                ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")->orderBy('name')
+                ->paginate(30)->withQueryString(),
+        ]);
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'role' => ['required', Rule::in(array_keys(User::ROLES))],
+            'status' => ['required', Rule::in(array_keys(User::STATUSES))],
+        ]);
+        if ($user->is($request->user())) {
+            return back()->withErrors(['role' => 'Du kan ikke endre din egen rolle eller status.']);
+        }
+
+        $approvedNow = $data['status'] === 'active' && ! $user->approved_at;
+        $user->forceFill($data + ($approvedNow ? ['approved_at' => now()] : []))->save();
+        if ($data['status'] !== 'active') {
+            AccountController::endSessions($user);
+        }
+
+        if ($approvedNow) {
+            try {
+                Mail::raw("Hei!\n\nKontoen din hos DDTN er godkjent. Du kan logge inn her:\n".route('login')."\n\nHilsen DDTN",
+                    fn ($mail) => $mail->to($user->email)->subject('Kontoen din er godkjent'));
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+
+        return back()->with('status', $user->name.' er oppdatert.');
+    }
+
+    public function destroy(Request $request, User $user)
+    {
+        if ($user->is($request->user())) {
+            return back()->withErrors(['role' => 'Slett din egen konto fra Min side.']);
+        }
+        AccountController::deleteUser($user);
+
+        return back()->with('status', 'Kontoen er slettet.');
+    }
+}

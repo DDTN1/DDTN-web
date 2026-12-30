@@ -1,0 +1,34 @@
+# DDTN: nettside og medlemsportal
+
+Laravel 13, PHP 8.3 og MySQL/MariaDB. Ingen byggesteg for CSS eller JavaScript.
+
+## Roller
+
+| Rolle | Kan |
+| --- | --- |
+| Medlem | Egen side og profil, se medlemsinnhold |
+| Redaktør | Også artikler, arrangementer og timeplan |
+| Administrator | Også godkjenne medlemmer, gi roller og lese meldinger |
+
+Nye kontoer må godkjennes. Profiler er private til medlemmet velger noe annet.
+
+## Kjøre lokalt
+
+```sh
+composer setup
+php artisan migrate:fresh --seed   # sletter lokal database og legger inn eksempeldata
+php artisan serve
+```
+
+Eksempelbrukere (bare lokalt): `admin@example.test`, `redaktor@example.test`, `medlem@example.test`. Passord: `password`.
+
+Tester: `php artisan test`
+
+## Produksjon
+
+1. Domenet må peke på mappen `public/`, aldri på prosjektmappen.
+2. Lag `.env` på serveren fra `.env.example` med `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `SESSION_SECURE_COOKIE=true`, databasen og e-post (SMTP).
+3. `composer install --no-dev --optimize-autoloader`, `php artisan key:generate`, `php artisan migrate --force`, `php artisan optimize`.
+4. Registrer deg på nettsiden, og kjør `php artisan ddtn:admin din@epost.no`.
+
+Ta sikkerhetskopi av databasen og `storage/app/private` (opplastede bilder).

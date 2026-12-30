@@ -1,0 +1,1 @@
+<x-layout title="For mange forsøk"><div class="wrap narrow page"><h1>For mange forsøk</h1><p class="lead">Vent litt før du prøver igjen.</p><p><a class="btn" href="/">Til forsiden</a></p></div></x-layout>

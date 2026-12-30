@@ -1,0 +1,1 @@
+<x-layout title="Fant ikke siden"><div class="wrap narrow page"><h1>Fant ikke siden</h1><p class="lead">Siden finnes ikke, eller du må logge inn for å se den.</p><p><a class="btn" href="/">Til forsiden</a></p></div></x-layout>

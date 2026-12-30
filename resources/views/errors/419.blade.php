@@ -1,0 +1,1 @@
+<x-layout title="Siden er utløpt"><div class="wrap narrow page"><h1>Siden er utløpt</h1><p class="lead">Gå tilbake, last siden på nytt og prøv igjen.</p><p><a class="btn" href="/">Til forsiden</a></p></div></x-layout>
