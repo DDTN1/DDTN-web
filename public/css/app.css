@@ -33,7 +33,6 @@ p{margin:0 0 1rem}img{max-width:100%}a{color:var(--green);text-underline-offset:
 .stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:36px 32px}
 .story{border-top:3px solid var(--yellow);padding-top:14px}.story img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:4px;margin-bottom:12px}.story .meta,.story h3{margin-bottom:.3rem}.story h3 a{color:var(--ink);text-decoration:none}.story h3 a:hover{text-decoration:underline}
 .split .story{margin-bottom:20px}
-.quote{background:var(--green-dark);color:#fff;padding-block:56px}.quote blockquote{margin:0;max-width:44rem}.quote p{font:500 clamp(1.5rem,3.5vw,2.2rem)/1.35 Bitter,serif}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.split.top{align-items:start}.split>img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
 .topic{padding-block:28px}.topic:nth-of-type(4n+2)>img{order:2}.topic .prose h2{margin-top:0}.narrow-topic{max-width:760px;border-left:3px solid var(--yellow);padding:4px 0 4px 26px;margin-block:28px}.faith-intro{max-width:44rem}.values dt{font-weight:650}.values dd{margin:0 0 1rem;color:var(--muted)}
 .panel{background:var(--soft);border-radius:8px;padding:26px;margin-bottom:24px}.panel>:last-child{margin-bottom:0}
@@ -78,4 +77,3 @@ input:not([type=checkbox]),select,textarea{font:inherit;color:var(--ink);backgro
 .topic img[src$="flagg.png"]{border:1px solid #b9c3bc}
 @media(max-width:900px){.footer-main{grid-template-columns:1fr 1fr;gap:36px 24px;padding-block:48px 36px}.footer-about{grid-column:1/-1}}
 @media(max-width:560px){.footer-main>div:last-child{grid-column:1/-1}.footer-vipps{grid-template-columns:auto 1fr;gap:16px;padding:16px}.site-footer .vipps-number{text-align:left;grid-column:2}}
-.quote .original{font:600 clamp(1.8rem,4.5vw,2.8rem)/1.5 "Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,serif;text-align:left;color:#f0cf86;margin-bottom:.3em}

@@ -44,7 +44,4 @@
             <div class="photos">@foreach ($photos as $photo)<a href="{{ route('album', $photo->album_id) }}"><img src="{{ route('photo', $photo) }}" alt="Bilde fra galleriet" loading="lazy"></a>@endforeach</div>
         </section>
     @endif
-    <section class="quote"><div class="wrap">
-        <blockquote><p class="original" lang="ar" dir="rtl">الدين لله والوطن للجميع</p><p>«Religionen er for Gud, og fedrelandet er for alle.»</p><footer>Sultan Pasha al-Atrash</footer></blockquote>
-    </div></section>
 </x-layout>
