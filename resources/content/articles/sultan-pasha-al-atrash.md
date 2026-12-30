@@ -10,7 +10,9 @@ Sultan al-Atrash ble født 5. mars 1891 i landsbyen al-Qrayya, sør for byen Suw
 
 Frankrike slo ned opprøret i 1927. Al-Atrash ble dømt til døden, men hadde allerede flyktet til Transjordan. I 1937 kom han hjem etter å ha blitt benådet.
 
-## «Religionen tilhører Gud, og fedrelandet tilhører alle»
+## «Religionen er for Gud, og fedrelandet er for alle»
+
+På arabisk: الدين لله والوطن للجميع (*ad-din li-llah wa-l-watan li-l-jami*).
 
 Dette slagordet blir knyttet til al-Atrash og opprøret. Tanken er enkel: Tro er et forhold mellom mennesket og Gud, mens landet er noe alle innbyggere deler, uansett religion.
 

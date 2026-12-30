@@ -78,3 +78,4 @@ input:not([type=checkbox]),select,textarea{font:inherit;color:var(--ink);backgro
 .topic img[src$="flagg.png"]{border:1px solid #b9c3bc}
 @media(max-width:900px){.footer-main{grid-template-columns:1fr 1fr;gap:36px 24px;padding-block:48px 36px}.footer-about{grid-column:1/-1}}
 @media(max-width:560px){.footer-main>div:last-child{grid-column:1/-1}.footer-vipps{grid-template-columns:auto 1fr;gap:16px;padding:16px}.site-footer .vipps-number{text-align:left;grid-column:2}}
+.quote .original{font:600 clamp(1.8rem,4.5vw,2.8rem)/1.5 "Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,serif;text-align:left;color:#f0cf86;margin-bottom:.3em}

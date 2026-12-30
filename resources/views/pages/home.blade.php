@@ -45,6 +45,6 @@
         </section>
     @endif
     <section class="quote"><div class="wrap">
-        <blockquote><p>«Religionen tilhører Gud, og fedrelandet tilhører alle.»</p><footer>Sultan Pasha al-Atrash</footer></blockquote>
+        <blockquote><p class="original" lang="ar" dir="rtl">الدين لله والوطن للجميع</p><p>«Religionen er for Gud, og fedrelandet er for alle.»</p><footer>Sultan Pasha al-Atrash</footer></blockquote>
     </div></section>
 </x-layout>
