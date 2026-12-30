@@ -46,21 +46,52 @@
     {{ $slot }}
 </main>
 <footer class="site-footer">
-    <div class="wrap footer-grid">
-        <div>
-            <h2>Det drusiske trossamfunn i Norge</h2>
-            <p>Org.nr. {{ config('ddtn.org_number') }}</p>
-            <ul class="plain"><li><a href="{{ route('schedule') }}">Timeplan</a></li><li><a href="{{ route('statutes') }}">Vedtekter</a></li><li><a href="{{ route('privacy') }}">Personvern</a></li></ul>
+    <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+        <div class="footer-main">
+            <div class="footer-about">
+                <a class="footer-brand" href="{{ route('home') }}"><img src="{{ asset('images/logo.png') }}" alt="" width="60" height="60"><span>DDTN<small>Det drusiske trossamfunn i Norge</small></span></a>
+                <p>Vi bygger fellesskap, bevarer kulturarv og skaper trygge møteplasser for drusere i Norge.</p>
+            </div>
+            <nav aria-labelledby="footer-explore">
+                <h2 id="footer-explore">Utforsk</h2>
+                <ul>
+                    @foreach (['about' => 'Om oss', 'faith' => 'Drusisk tro', 'articles' => 'Artikler', 'events' => 'Arrangementer', 'schedule' => 'Timeplan', 'gallery' => 'Galleri'] as $name => $label)
+                        <li><a href="{{ route($name) }}">{{ $label }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+            <nav aria-labelledby="footer-member">
+                <h2 id="footer-member">Medlemskap</h2>
+                <ul>
+                    @auth
+                        <li><a href="{{ route('account') }}">Min side</a></li>
+                        <li><a href="{{ route('members') }}">Medlemmer</a></li>
+                    @else
+                        <li><a href="{{ route('register') }}">Bli medlem</a></li>
+                        <li><a href="{{ route('login') }}">Logg inn</a></li>
+                    @endauth
+                    <li><a href="{{ route('statutes') }}">Vedtekter</a></li>
+                </ul>
+            </nav>
+            <div>
+                <h2>Kontakt</h2>
+                <ul>
+                    <li><a href="mailto:{{ config('ddtn.contact_email') }}">{{ config('ddtn.contact_email') }}</a></li>
+                    <li><a href="tel:{{ str_replace(' ', '', config('ddtn.phone')) }}">{{ config('ddtn.phone') }}</a></li>
+                    <li><a href="{{ config('ddtn.map_url') }}" rel="noopener">Vis på kart</a></li>
+                    <li><a href="{{ route('contact') }}">Send oss en melding</a></li>
+                </ul>
+            </div>
         </div>
-        <div>
-            <h2>Kontakt</h2>
-            <p><a href="mailto:{{ config('ddtn.contact_email') }}">{{ config('ddtn.contact_email') }}</a><br>
-            <a href="tel:{{ str_replace(' ', '', config('ddtn.phone')) }}">{{ config('ddtn.phone') }}</a><br>
-            <a href="{{ config('ddtn.map_url') }}" rel="noopener">Vis på kart</a></p>
+        <div class="footer-vipps">
+            <img src="{{ asset('images/vipps.jpg') }}" alt="QR-kode for Vipps" width="92" height="92" loading="lazy">
+            <div><h2>Støtt arbeidet vårt</h2><p>Skann koden, eller send et beløp til Vipps-nummeret.</p></div>
+            <p class="vipps-number"><small>Vipps</small>{{ config('ddtn.vipps') }}</p>
         </div>
-        <div class="vipps">
-            <img src="{{ asset('images/vipps.jpg') }}" alt="QR-kode for Vipps" width="88" loading="lazy">
-            <div><h2>Støtt arbeidet</h2><p>Vipps til <strong>#{{ config('ddtn.vipps') }}</strong></p></div>
+        <div class="footer-bottom">
+            <p>© {{ date('Y') }} DDTN. Org.nr. {{ config('ddtn.org_number') }}</p>
+            <ul><li><a href="{{ route('privacy') }}">Personvern</a></li><li><a href="#">Til toppen</a></li></ul>
         </div>
     </div>
 </footer>
