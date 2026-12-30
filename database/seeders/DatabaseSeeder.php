@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
             $article->forceFill(['slug' => Article::uniqueSlug($title), 'user_id' => $admin->id, 'published_at' => now()->subDays($i)])->save();
         }
 
-        Event::create(['title' => 'Kulturkveld', 'description' => 'En kveld med fellesskap, samtaler og kultur.', 'place' => 'Oslo', 'starts_at' => now()->addDays(12)->setTime(18, 0), 'visibility' => 'public']);
+        Event::create(['title' => 'Kulturkveld', 'description' => 'En kveld med fellesskap, samtaler og kultur.', 'place' => 'Oslo', 'starts_at' => now()->addDays(12)->setTime(18, 0), 'visibility' => 'public', 'signup' => true, 'capacity' => 40]);
         Event::create(['title' => 'Familiesamling', 'description' => 'Sosial samling for familier og barn.', 'place' => 'Oslo', 'starts_at' => now()->addDays(25)->setTime(14, 0), 'visibility' => 'public']);
 
         foreach ([[1, '18:00', '20:00', 'Undervisning'], [3, '18:00', '19:30', 'Ungdomsaktivitet'], [5, '19:00', '20:30', 'Samling'], [7, '14:00', '16:00', 'Kultur og familie']] as [$day, $from, $to, $title]) {

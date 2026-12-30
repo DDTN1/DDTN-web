@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 
 class ActivityController extends Controller
@@ -20,7 +21,8 @@ class ActivityController extends Controller
 
     public function store(Request $request)
     {
-        Activity::create($this->data($request));
+        $activity = Activity::create($this->data($request));
+        AuditLog::record("La til «{$activity->title}» i timeplanen");
 
         return redirect()->route('admin.activities.index')->with('status', 'Aktiviteten er lagt til.');
     }
@@ -33,6 +35,7 @@ class ActivityController extends Controller
     public function update(Request $request, Activity $activity)
     {
         $activity->update($this->data($request));
+        AuditLog::record("Endret «{$activity->title}» i timeplanen");
 
         return redirect()->route('admin.activities.index')->with('status', 'Aktiviteten er lagret.');
     }
@@ -40,6 +43,7 @@ class ActivityController extends Controller
     public function destroy(Activity $activity)
     {
         $activity->delete();
+        AuditLog::record("Slettet «{$activity->title}» fra timeplanen");
 
         return redirect()->route('admin.activities.index')->with('status', 'Aktiviteten er slettet.');
     }

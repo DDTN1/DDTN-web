@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasVisibility;
+use App\Support\Markdown;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -39,14 +40,9 @@ class Article extends Model
         return $this->published_at?->isPast() && ($this->visibility === 'public' || $viewer !== null);
     }
 
-    /** Markdown til HTML. Rå HTML og usikre lenker fjernes. */
     public function bodyHtml(): HtmlString
     {
-        return new HtmlString(Str::markdown($this->body, [
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-            'max_nesting_level' => 50,
-        ]));
+        return Markdown::html($this->body);
     }
 
     public static function uniqueSlug(string $title): string

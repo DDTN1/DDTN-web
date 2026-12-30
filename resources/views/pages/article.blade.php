@@ -1,4 +1,4 @@
-<x-layout :title="$article->title" :description="$article->excerpt ?: $article->title">
+<x-layout :title="$article->title" :description="$article->excerpt ?: $article->title" :image="$article->image_path && $article->visibility === 'public' ? route('article.image', $article) : null">
     <article class="wrap narrow page">
         @unless ($article->published_at)<p class="notice">Dette er et utkast. Bare redaktører ser det.</p>@endunless
         <h1>{{ $article->title }}</h1>

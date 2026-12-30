@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Event;
+use App\Models\EventSignup;
 use App\Models\User;
 use App\Support\ImageStore;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class AccountController extends Controller
         return view('account.show', [
             'user' => $request->user(),
             'events' => Event::upcoming()->take(4)->get(),
+            'signups' => EventSignup::with('event')->where('user_id', $request->user()->id)->whereHas('event', fn ($q) => $q->where('starts_at', '>=', now()))->get()->sortBy('event.starts_at'),
             'articles' => Article::published()->latest('published_at')->take(4)->get(),
         ]);
     }
@@ -70,7 +72,8 @@ class AccountController extends Controller
     {
         return response()->json($request->user()->only([
             'name', 'email', 'phone', 'city', 'bio', 'visibility', 'role', 'status', 'consented_at', 'approved_at', 'created_at',
-        ]), 200, ['Content-Disposition' => 'attachment; filename="mine-data-ddtn.json"'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        ]) + ['signups' => EventSignup::with('event')->where('user_id', $request->user()->id)->get()
+            ->map(fn ($s) => ['event' => $s->event->title, 'starts_at' => $s->event->starts_at, 'guests' => $s->guests])], 200, ['Content-Disposition' => 'attachment; filename="mine-data-ddtn.json"'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
 
     public function destroy(Request $request)

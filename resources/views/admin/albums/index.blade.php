@@ -1,0 +1,4 @@
+<x-admin title="Galleri"><x-slot:action><a class="btn" href="{{ route('admin.albums.create') }}">Nytt album</a></x-slot:action>
+    @if ($albums->isEmpty())<p class="empty">Ingen album ennå.</p>@else<div class="table"><table><thead><tr><th>Album</th><th>Bilder</th><th>Synlig for</th><th></th></tr></thead><tbody>
+    @foreach ($albums as $a)<tr><td><a href="{{ route('album', $a) }}">{{ $a->title }}</a></td><td>{{ $a->photos_count }}</td><td>{{ $a->visibility === 'public' ? 'Alle' : 'Medlemmer' }}</td><td class="row-actions"><a href="{{ route('admin.albums.edit', $a) }}">Rediger</a><form method="post" action="{{ route('admin.albums.destroy', $a) }}" data-confirm="Slette albumet og alle bildene?">@csrf @method('delete')<button class="link red">Slett</button></form></td></tr>@endforeach
+    </tbody></table></div>{{ $albums->links() }}@endif</x-admin>

@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => 'Det drusiske trossamfunn i Norge: fellesskap, kultur, artikler og arrangementer.'])
+@props(['title' => null, 'description' => 'Det drusiske trossamfunn i Norge: fellesskap, kultur, artikler og arrangementer.', 'image' => null])
 <!doctype html>
 <html lang="nb">
 <head>
@@ -6,6 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' – DDTN' : 'DDTN – Det drusiske trossamfunn i Norge' }}</title>
     <meta name="description" content="{{ $description }}">
+    @if (config('ddtn.noindex'))<meta name="robots" content="noindex">@endif
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="DDTN">
+    <meta property="og:locale" content="nb_NO">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $title ?? 'Det drusiske trossamfunn i Norge' }}">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $image ?? asset('images/hero.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="{{ asset('images/logo.png') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <script defer src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
@@ -14,10 +24,10 @@
 <a class="skip" href="#innhold">Hopp til innholdet</a>
 <header class="site-header">
     <div class="wrap bar">
-        <a class="brand" href="{{ route('home') }}"><img src="{{ asset('images/logo.png') }}" alt="" width="44" height="44"><span>DDTN</span></a>
+        <a class="brand" href="{{ route('home') }}"><img src="{{ asset('images/logo.png') }}" alt="" width="48" height="48"><span>DDTN<small>Det drusiske trossamfunn i Norge</small></span></a>
         <button class="menu-btn" type="button" aria-expanded="false" aria-controls="meny">Meny</button>
         <nav id="meny" class="site-nav" aria-label="Hovedmeny">
-            @foreach (['about' => 'Om oss', 'faith' => 'Drusisk tro', 'articles' => 'Artikler', 'events' => 'Arrangementer', 'schedule' => 'Timeplan', 'contact' => 'Kontakt'] as $name => $label)
+            @foreach (['about' => 'Om oss', 'faith' => 'Drusisk tro', 'articles' => 'Artikler', 'events' => 'Arrangementer', 'gallery' => 'Galleri', 'contact' => 'Kontakt'] as $name => $label)
                 <a href="{{ route($name) }}" @if (request()->routeIs($name)) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
             <span class="nav-account">
@@ -40,7 +50,7 @@
         <div>
             <h2>Det drusiske trossamfunn i Norge</h2>
             <p>Org.nr. {{ config('ddtn.org_number') }}</p>
-            <p><a href="{{ route('privacy') }}">Personvern</a></p>
+            <ul class="plain"><li><a href="{{ route('schedule') }}">Timeplan</a></li><li><a href="{{ route('statutes') }}">Vedtekter</a></li><li><a href="{{ route('privacy') }}">Personvern</a></li></ul>
         </div>
         <div>
             <h2>Kontakt</h2>

@@ -1,0 +1,1 @@
+<x-admin title="Logg"><p class="meta">Hvem som har endret hva i administrasjonen.</p>@if ($log->isEmpty())<p class="empty">Ingen endringer ennå.</p>@endif<x-log :log="$log" />{{ $log->links() }}</x-admin>

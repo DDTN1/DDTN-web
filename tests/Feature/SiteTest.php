@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Album;
 use App\Models\Article;
+use App\Models\AuditLog;
 use App\Models\ContactMessage;
+use App\Models\Event;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,14 +34,14 @@ class SiteTest extends TestCase
     public function test_all_pages_render_for_each_role(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $public = ['/', '/om-oss', '/drusisk-tro', '/personvern', '/artikler', '/artikler/velkommen-til-den-nye-nettsiden', '/arrangementer', '/timeplan', '/kontakt'];
+        $public = ['/', '/om-oss', '/drusisk-tro', '/personvern', '/artikler', '/artikler/velkommen-til-den-nye-nettsiden', '/arrangementer', '/timeplan', '/kontakt', '/vedtekter', '/galleri', '/arrangementer/1', '/arrangementer/1/kalender.ics', '/sitemap.xml', '/robots.txt'];
         foreach ([...$public, '/logg-inn', '/bli-medlem', '/glemt-passord', '/nytt-passord/abc'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get('/tro.html')->assertRedirect('/drusisk-tro');
         $this->actingAs(User::firstWhere('email', 'admin@example.test'));
         ContactMessage::create(['name' => 'A', 'email' => 'a@example.test', 'message' => 'Hei']);
-        foreach ([...$public, '/medlemmer', '/min-side', '/min-side/profil', '/min-side/mine-data', '/admin', '/admin/artikler', '/admin/artikler/create', '/admin/artikler/1/edit', '/admin/arrangementer', '/admin/arrangementer/create', '/admin/arrangementer/1/edit', '/admin/timeplan', '/admin/timeplan/create', '/admin/timeplan/1/edit', '/admin/medlemmer?sok=test', '/admin/meldinger'] as $url) {
+        foreach ([...$public, '/medlemmer', '/min-side', '/min-side/profil', '/min-side/mine-data', '/admin', '/admin/artikler', '/admin/artikler/create', '/admin/artikler/1/edit', '/admin/arrangementer', '/admin/arrangementer/create', '/admin/arrangementer/1/edit', '/admin/timeplan', '/admin/timeplan/create', '/admin/timeplan/1/edit', '/admin/medlemmer?sok=test', '/admin/meldinger', '/admin/galleri', '/admin/galleri/create', '/admin/sider', '/admin/sider/vedtekter', '/admin/logg', '/admin/arrangementer/1/deltakere'] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -156,5 +159,75 @@ class SiteTest extends TestCase
         $this->post('/kontakt', $form)->assertSessionHas('status');
         $this->assertSame(1, ContactMessage::count());
         $this->post('/kontakt', [])->assertSessionHasErrors(['name', 'email', 'message']);
+    }
+
+    private function event(array $a = []): Event
+    {
+        return Event::create($a + ['title' => 'Fest', 'place' => 'Oslo', 'starts_at' => now()->addWeek(), 'visibility' => 'public', 'signup' => true]);
+    }
+
+    public function test_event_signup_respects_capacity(): void
+    {
+        $event = $this->event(['capacity' => 3]);
+        $url = "/arrangementer/$event->id/pamelding";
+        $this->put($url, ['guests' => 0])->assertRedirect('/logg-inn');
+        $first = $this->user();
+        $this->actingAs($first)->put($url, ['guests' => 1])->assertSessionHasNoErrors();
+        $this->put($url, ['guests' => 2])->assertSessionHasNoErrors();
+        $this->assertSame(3, $event->attending());
+        $this->actingAs($this->user())->put($url, ['guests' => 0])->assertSessionHasErrors('guests');
+        $this->actingAs($first)->get('/min-side')->assertSee('Du er påmeldt');
+        $this->get('/min-side/mine-data')->assertJsonPath('signups.0.guests', 2);
+        $this->delete($url);
+        $this->assertSame(0, $event->attending());
+    }
+
+    public function test_signup_closed_for_past_events_and_events_without_signup(): void
+    {
+        $this->actingAs($this->user());
+        foreach ([['starts_at' => now()->subDay()], ['signup' => false]] as $attributes) {
+            $event = $this->event($attributes);
+            $this->put("/arrangementer/$event->id/pamelding", ['guests' => 0])->assertSessionHasErrors('guests');
+        }
+    }
+
+    public function test_member_events_and_participant_list_are_hidden(): void
+    {
+        $event = $this->event(['visibility' => 'members', 'title' => 'Hemmelig møte']);
+        $this->get("/arrangementer/$event->id")->assertNotFound();
+        $this->get("/arrangementer/$event->id/kalender.ics")->assertNotFound();
+        $this->get('/sitemap.xml')->assertDontSee("/arrangementer/$event->id");
+        $this->actingAs($this->user())->get("/arrangementer/$event->id")->assertOk();
+        $this->get("/admin/arrangementer/$event->id/deltakere")->assertForbidden();
+    }
+
+    public function test_gallery_upload_and_member_albums(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->user(['role' => 'editor']));
+        $this->post('/admin/galleri', ['title' => 'Sommer', 'visibility' => 'members', 'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.png')]])->assertSessionHasNoErrors();
+        $this->post('/admin/galleri', ['title' => 'Feil', 'visibility' => 'public', 'photos' => [UploadedFile::fake()->create('x.php', 5)]])->assertSessionHasErrors('photos.0');
+        $album = Album::sole();
+        $photo = $album->photos()->first();
+        $this->get("/galleri/$album->id")->assertOk();
+        $this->get("/galleri/bilde/$photo->id")->assertOk();
+        $this->get("/admin/galleri/$album->id/edit")->assertOk();
+        $this->post('/logg-ut');
+        $this->get("/galleri/$album->id")->assertNotFound();
+        $this->get("/galleri/bilde/$photo->id")->assertNotFound();
+        $this->get('/galleri')->assertDontSee('Sommer');
+        $this->actingAs($this->user(['role' => 'editor']))->delete("/admin/galleri/$album->id");
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_only_admin_can_edit_pages_and_changes_are_logged(): void
+    {
+        $this->get('/vedtekter')->assertSee('Formål');
+        $this->actingAs($this->user(['role' => 'editor']))->put('/admin/sider/om-oss', ['body' => 'X'])->assertForbidden();
+        $this->get('/admin/logg')->assertForbidden();
+        $this->actingAs($this->user(['role' => 'admin']))->put('/admin/sider/om-oss', ['body' => '## Ny tekst'])->assertSessionHasNoErrors();
+        $this->get('/om-oss')->assertSee('<h2>Ny tekst</h2>', false);
+        $this->get('/admin/sider/finnes-ikke')->assertNotFound();
+        $this->assertStringContainsString('Om oss', AuditLog::sole()->action);
     }
 }

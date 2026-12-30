@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -38,6 +39,8 @@ class UserController extends Controller
 
         $approvedNow = $data['status'] === 'active' && ! $user->approved_at;
         $user->forceFill($data + ($approvedNow ? ['approved_at' => now()] : []))->save();
+        // Bare kontonummeret logges, så navnet ikke blir liggende etter at en konto er slettet.
+        AuditLog::record("Satte konto #{$user->id} til ".User::ROLES[$data['role']].', '.mb_strtolower(User::STATUSES[$data['status']]));
         if ($data['status'] !== 'active') {
             AccountController::endSessions($user);
         }
@@ -59,6 +62,7 @@ class UserController extends Controller
         if ($user->is($request->user())) {
             return back()->withErrors(['role' => 'Slett din egen konto fra Min side.']);
         }
+        AuditLog::record("Slettet konto #{$user->id}");
         AccountController::deleteUser($user);
 
         return back()->with('status', 'Kontoen er slettet.');

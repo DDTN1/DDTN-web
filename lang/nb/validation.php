@@ -14,7 +14,9 @@ return [
     'in' => 'Valget for :attribute er ugyldig.',
     'integer' => ':Attribute må være et tall.',
     'between' => ['numeric' => ':Attribute må være mellom :min og :max.'],
+    'array' => ':Attribute har feil format.',
     'max' => [
+        'array' => 'Velg maks :max filer om gangen.',
         'string' => ':Attribute kan ha maks :max tegn.',
         'file' => 'Filen kan være maks :max kB.',
         'numeric' => ':Attribute kan være maks :max.',
@@ -34,6 +36,6 @@ return [
         'phone' => 'telefon', 'city' => 'sted', 'bio' => 'om meg', 'visibility' => 'synlighet', 'image' => 'bilde',
         'title' => 'tittel', 'excerpt' => 'ingress', 'body' => 'tekst', 'description' => 'beskrivelse', 'place' => 'sted',
         'starts_at' => 'start', 'ends_at' => 'slutt', 'starts' => 'fra', 'ends' => 'til', 'weekday' => 'dag',
-        'message' => 'melding', 'role' => 'rolle', 'status' => 'status',
+        'guests' => 'gjester', 'capacity' => 'plasser', 'photos' => 'bilder', 'photos.*' => 'bilde', 'message' => 'melding', 'role' => 'rolle', 'status' => 'status',
     ],
 ];

@@ -13,4 +13,9 @@ trait HasVisibility
             $query->where('visibility', 'public');
         }
     }
+
+    public function isVisibleTo(?User $viewer): bool
+    {
+        return $this->visibility === 'public' || $viewer !== null;
+    }
 }

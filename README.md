@@ -7,8 +7,8 @@ Laravel 13, PHP 8.3 og MySQL/MariaDB. Ingen byggesteg for CSS eller JavaScript.
 | Rolle | Kan |
 | --- | --- |
 | Medlem | Egen side og profil, se medlemsinnhold |
-| Redaktør | Også artikler, arrangementer og timeplan |
-| Administrator | Også godkjenne medlemmer, gi roller og lese meldinger |
+| Redaktør | Også artikler, arrangementer med påmelding, galleri og timeplan |
+| Administrator | Også godkjenne medlemmer, gi roller, lese meldinger, redigere faste sider og se loggen |
 
 Nye kontoer må godkjennes. Profiler er private til medlemmet velger noe annet.
 
@@ -30,5 +30,7 @@ Tester: `php artisan test`
 2. Lag `.env` på serveren fra `.env.example` med `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `SESSION_SECURE_COOKIE=true`, databasen og e-post (SMTP).
 3. `composer install --no-dev --optimize-autoloader`, `php artisan key:generate`, `php artisan migrate --force`, `php artisan optimize`.
 4. Registrer deg på nettsiden, og kjør `php artisan ddtn:admin din@epost.no`.
+
+På en testadresse settes `DDTN_NOINDEX=true`, så siden ikke vises i søkemotorer.
 
 Ta sikkerhetskopi av databasen og `storage/app/private` (opplastede bilder).

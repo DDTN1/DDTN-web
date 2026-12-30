@@ -6,6 +6,8 @@ use App\Models\Activity;
 use App\Models\Article;
 use App\Models\ContactMessage;
 use App\Models\Event;
+use App\Models\Page;
+use App\Models\Photo;
 use App\Models\User;
 use App\Support\ImageStore;
 use Illuminate\Http\Request;
@@ -18,8 +20,36 @@ class PageController extends Controller
     {
         return view('pages.home', [
             'articles' => Article::published()->visibleTo($request->user())->latest('published_at')->take(3)->get(),
-            'events' => Event::upcoming()->visibleTo($request->user())->take(3)->get(),
+            'events' => Event::upcoming()->visibleTo($request->user())->take(4)->get(),
+            'photos' => Photo::whereHas('album', fn ($q) => $q->visibleTo($request->user()))->latest('id')->take(4)->get(),
         ]);
+    }
+
+    public function page(string $slug)
+    {
+        return view('pages.page', ['page' => Page::current($slug)]);
+    }
+
+    public function sitemap()
+    {
+        $urls = collect(['home', 'about', 'statutes', 'faith', 'articles', 'events', 'gallery', 'schedule', 'contact', 'privacy'])
+            ->map(fn ($name) => route($name))
+            ->concat(Article::published()->visibleTo(null)->pluck('slug')->map(fn ($slug) => route('article', $slug)))
+            ->concat(Event::upcoming()->visibleTo(null)->pluck('id')->map(fn ($id) => route('event', $id)));
+        $xml = $urls->map(fn ($url) => '<url><loc>'.e($url).'</loc></url>')->implode('');
+
+        return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$xml.'</urlset>')
+            ->header('Content-Type', 'application/xml');
+    }
+
+    public function robots()
+    {
+        // En testadresse skal ikke dukke opp i Google.
+        $text = config('ddtn.noindex')
+            ? "User-agent: *\nDisallow: /\n"
+            : "User-agent: *\nDisallow: /admin\nDisallow: /min-side\nDisallow: /medlemmer\nSitemap: ".route('sitemap')."\n";
+
+        return response($text)->header('Content-Type', 'text/plain');
     }
 
     public function articles(Request $request)
