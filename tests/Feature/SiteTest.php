@@ -8,9 +8,12 @@ use App\Models\AuditLog;
 use App\Models\ContactMessage;
 use App\Models\Event;
 use App\Models\User;
+use App\Support\NationalId;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -48,7 +51,7 @@ class SiteTest extends TestCase
 
     public function test_registration_needs_approval_and_cannot_set_role(): void
     {
-        $form = ['name' => 'Ny', 'email' => 'Ny@Example.test', 'password' => 'hemmelig1234', 'password_confirmation' => 'hemmelig1234', 'consent' => '1', 'role' => 'admin', 'status' => 'active'];
+        $form = ['name' => 'Ny', 'email' => 'Ny@Example.test', 'password' => 'hemmelig1234', 'password_confirmation' => 'hemmelig1234', 'consent' => '1', 'national_id' => self::fnr(1), 'address' => 'Storgata 1', 'postal_code' => '0155', 'city' => 'Oslo', 'role' => 'admin', 'status' => 'active'];
         $first = $this->post('/bli-medlem', $form)->assertRedirect('/logg-inn');
         $user = User::firstWhere('email', 'ny@example.test');
         $this->assertSame(['member', 'pending', 'private'], [$user->role, $user->status, $user->visibility]);
@@ -57,8 +60,8 @@ class SiteTest extends TestCase
         $this->assertSame($first->headers->get('Location'), $this->post('/bli-medlem', $form)->assertSessionHasNoErrors()->headers->get('Location'));
         $this->assertSame(1, User::count());
 
-        $login = ['email' => 'ny@example.test', 'password' => 'hemmelig1234'];
-        $this->post('/logg-inn', $login)->assertSessionHasErrors('email');
+        $login = ['login' => 'ny@example.test', 'password' => 'hemmelig1234'];
+        $this->post('/logg-inn', $login)->assertSessionHasErrors('login');
         $this->assertGuest();
 
         $this->actingAs($this->user(['role' => 'admin']))->put("/admin/medlemmer/$user->id", ['role' => 'editor', 'status' => 'active']);
@@ -141,7 +144,7 @@ class SiteTest extends TestCase
     {
         Storage::fake('local');
         $user = $this->user();
-        $this->actingAs($user)->put('/min-side/profil', ['name' => 'Nytt Navn', 'visibility' => 'members', 'role' => 'admin', 'image' => UploadedFile::fake()->image('p.jpg', 900, 900)])->assertSessionHasNoErrors();
+        $this->actingAs($user)->put('/min-side/profil', ['name' => 'Nytt Navn', 'national_id' => self::fnr(1), 'address' => 'Storgata 1', 'postal_code' => '0155', 'city' => 'Oslo', 'email' => $user->email, 'visibility' => 'members', 'role' => 'admin', 'image' => UploadedFile::fake()->image('p.jpg', 900, 900)])->assertSessionHasNoErrors();
         $user->refresh();
         $this->assertSame(['Nytt Navn', 'members', 'member'], [$user->name, $user->visibility, $user->role]);
         $this->get('/min-side/mine-data')->assertJsonMissingPath('password')->assertJsonPath('name', 'Nytt Navn');
@@ -229,5 +232,136 @@ class SiteTest extends TestCase
         $this->get('/om-oss')->assertSee('<h2>Ny tekst</h2>', false);
         $this->get('/admin/sider/finnes-ikke')->assertNotFound();
         $this->assertStringContainsString('Om oss', AuditLog::sole()->action);
+    }
+
+    /** Lager syntetiske numre (måned + 80), som aldri tilhører en virkelig person. */
+    private static function fnr(int $n, string $date = '158190'): string
+    {
+        for ($serial = 100, $found = 0; $serial < 500; $serial++) {
+            for ($c = 0; $c < 100; $c++) {
+                $id = $date.$serial.sprintf('%02d', $c);
+                if (NationalId::isValid($id) && ++$found === $n) {
+                    return $id;
+                }
+            }
+        }
+        throw new \RuntimeException('Fant ikke testnummer');
+    }
+
+    private function identified(int $n, array $a = []): User
+    {
+        $user = $this->user($a);
+        $user->setNationalId(self::fnr($n))->save();
+
+        return $user;
+    }
+
+    public function test_national_id_validation(): void
+    {
+        $id = self::fnr(1);
+        $this->assertSame('1990-01-15', NationalId::birthDate($id)->toDateString());
+        $this->assertFalse(NationalId::isValid(substr($id, 0, 10).(((int) $id[10] + 1) % 10)));
+        $this->assertFalse(NationalId::isValid('00000000000'));
+        $this->assertFalse(NationalId::isValid('123'));
+        $this->app['env'] = 'production';
+        $this->assertFalse(NationalId::isValid($id));
+        $this->app['env'] = 'testing';
+    }
+
+    public function test_register_without_email_and_phone_and_store_encrypted(): void
+    {
+        $form = ['name' => 'Uten Epost', 'national_id' => self::fnr(1), 'address' => 'Hemmelig gate 5', 'postal_code' => '0155', 'city' => 'Oslo', 'password' => 'hemmelig1234', 'password_confirmation' => 'hemmelig1234', 'consent' => '1'];
+        foreach (['national_id', 'address', 'postal_code', 'city'] as $field) {
+            $this->post('/bli-medlem', [$field => ''] + $form)->assertSessionHasErrors($field);
+        }
+        $this->post('/bli-medlem', ['national_id' => '12345678901'] + $form)->assertSessionHasErrors('national_id')->assertSessionMissing('_old_input.national_id');
+        $this->travel(11)->minutes();
+        $this->post('/bli-medlem', $form)->assertSessionHasNoErrors();
+        $this->post('/bli-medlem', $form)->assertSessionHasNoErrors();
+        $this->assertSame(1, User::count());
+        $row = json_encode(DB::table('users')->first());
+        $this->assertStringNotContainsString(self::fnr(1), $row);
+        $this->assertStringNotContainsString('Hemmelig gate', $row);
+
+        $user = User::sole();
+        Mail::shouldReceive('raw')->never();
+        $this->actingAs($this->user(['role' => 'admin']))->put("/admin/medlemmer/$user->id", ['role' => 'member', 'status' => 'active'])->assertSessionHasNoErrors();
+        $this->get("/admin/medlemmer/$user->id")->assertSee('Hemmelig gate')->assertDontSee(self::fnr(1));
+    }
+
+    public function test_login_with_national_id_email_or_phone(): void
+    {
+        $user = $this->identified(1, ['email' => 'a@example.test', 'phone' => '912 34 567']);
+        $id = self::fnr(1);
+        foreach ([$id, substr($id, 0, 6).' '.substr($id, 6), 'A@example.test', '91234567', '+47 912 34 567', '004791234567'] as $login) {
+            $this->post('/logg-inn', ['login' => $login, 'password' => 'password'])->assertSessionHasNoErrors();
+            $this->assertAuthenticatedAs($user);
+            $this->post('/logg-ut');
+        }
+        $this->post('/logg-inn', ['login' => $id, 'password' => 'feil'])->assertSessionHasErrors('login');
+        $this->post('/logg-inn', ['login' => $id])->assertSessionHasErrors('password');
+        $this->assertGuest();
+    }
+
+    public function test_shared_phone_finds_the_right_person(): void
+    {
+        $a = $this->identified(1, ['phone' => '91234567', 'password' => 'passord-a-1']);
+        $b = $this->identified(2, ['phone' => '91234567', 'password' => 'passord-b-2']);
+        $this->post('/logg-inn', ['login' => '91234567', 'password' => 'passord-b-2']);
+        $this->assertAuthenticatedAs($b);
+        $this->post('/logg-ut');
+        $a->update(['password' => 'passord-b-2']);
+        $this->post('/logg-inn', ['login' => '91234567', 'password' => 'passord-b-2'])->assertSessionHasErrors('login');
+        $this->assertGuest();
+    }
+
+    public function test_login_is_rate_limited(): void
+    {
+        $this->identified(1);
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/logg-inn', ['login' => self::fnr(1), 'password' => 'feil']);
+        }
+        $this->post('/logg-inn', ['login' => self::fnr(1), 'password' => 'password'])->assertSessionHasErrors('login');
+        $this->assertGuest();
+    }
+
+    public function test_private_details_are_never_shown_to_members_and_reveal_is_logged(): void
+    {
+        $user = $this->identified(1, ['visibility' => 'public', 'address' => 'Hemmelig gate 5', 'email' => 'skjult@example.test']);
+        $this->get("/medlemmer/$user->id")->assertOk()->assertDontSee(self::fnr(1))->assertDontSee('Hemmelig gate')->assertDontSee('skjult@example.test')->assertDontSee(substr(self::fnr(1), 0, 6));
+        $this->actingAs($this->user(['role' => 'editor']));
+        $this->get("/admin/medlemmer/$user->id")->assertForbidden();
+        $this->post("/admin/medlemmer/$user->id/fodselsnummer")->assertForbidden();
+        $this->post("/admin/medlemmer/$user->id/passordlenke")->assertForbidden();
+        $this->actingAs($this->user(['role' => 'admin']))->post("/admin/medlemmer/$user->id/fodselsnummer")->assertSee(self::fnr(1));
+        $this->assertStringContainsString("#$user->id", AuditLog::sole()->action);
+        $this->assertStringNotContainsString(self::fnr(1), AuditLog::sole()->action);
+    }
+
+    public function test_changing_email_needs_password_and_national_id_is_locked(): void
+    {
+        $user = $this->identified(1, ['email' => 'gammel@example.test']);
+        $form = ['name' => 'N', 'address' => 'Storgata 1', 'postal_code' => '0155', 'city' => 'Oslo', 'visibility' => 'private', 'email' => 'ny@example.test', 'national_id' => self::fnr(2)];
+        $this->actingAs($user)->put('/min-side/profil', $form)->assertSessionHasErrors('profile_password');
+        $this->assertSame('gammel@example.test', $user->fresh()->email);
+        $this->put('/min-side/profil', $form + ['profile_password' => 'password'])->assertSessionHasNoErrors();
+        $this->assertSame(['ny@example.test', self::fnr(1)], [$user->fresh()->email, $user->fresh()->national_id]);
+        $this->put('/min-side/profil', ['email' => '', 'profile_password' => 'password'] + $form)->assertSessionHasNoErrors();
+        $this->assertNull($user->fresh()->email);
+    }
+
+    public function test_admin_password_link_works_once(): void
+    {
+        $user = $this->identified(1, ['email' => null]);
+        $this->actingAs($this->user(['role' => 'admin']));
+        $link = $this->post("/admin/medlemmer/$user->id/passordlenke")->assertOk()->viewData('link');
+        $this->post('/logg-ut');
+        $this->get("/passordlenke/$user->id")->assertForbidden();
+        $this->get($link)->assertOk();
+        $new = ['password' => 'nyttpassord99', 'password_confirmation' => 'nyttpassord99'];
+        $this->post($link, $new)->assertRedirect('/logg-inn');
+        $this->post($link, $new)->assertForbidden();
+        $this->post('/logg-inn', ['login' => self::fnr(1), 'password' => 'nyttpassord99'])->assertSessionHasNoErrors();
+        $this->assertAuthenticatedAs($user);
     }
 }

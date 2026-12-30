@@ -33,4 +33,8 @@ Tester: `php artisan test`
 
 På en testadresse settes `DDTN_NOINDEX=true`, så siden ikke vises i søkemotorer.
 
+Innlogging skjer med fødselsnummer, e-post eller telefon, og passord.
+
+**`APP_KEY` må tas vare på et trygt sted.** Uten den kan ikke fødselsnumre og adresser leses, og innlogging med fødselsnummer slutter å virke. Ikke bytt den etter at medlemmer er registrert.
+
 Ta sikkerhetskopi av databasen og `storage/app/private` (opplastede bilder).

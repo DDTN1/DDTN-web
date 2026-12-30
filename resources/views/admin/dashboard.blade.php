@@ -11,7 +11,7 @@
             <section><h2>Venter på deg</h2>
                 @if ($waiting->isEmpty() && ! $unread)<p class="empty">Alt er behandlet.</p>@endif
                 <ul class="lines">
-                    @foreach ($waiting as $u)<li><span>{{ $u->name }}<br><small>Søkte {{ $u->created_at->translatedFormat('j. F') }}</small></span><form method="post" action="{{ route('admin.users.update', $u) }}">@csrf @method('put')<input type="hidden" name="role" value="member"><button class="btn small" name="status" value="active">Godkjenn</button></form></li>@endforeach
+                    @foreach ($waiting as $u)<li><span><a href="{{ route('admin.users.show', $u) }}">{{ $u->name }}</a><br><small>Søkte {{ $u->created_at->translatedFormat('j. F') }}</small></span><form method="post" action="{{ route('admin.users.update', $u) }}">@csrf @method('put')<input type="hidden" name="role" value="member"><button class="btn small" name="status" value="active">Godkjenn</button></form></li>@endforeach
                     @if ($unread)<li><span>{{ $unread }} {{ $unread === 1 ? 'ulest melding' : 'uleste meldinger' }}</span><a href="{{ route('admin.messages') }}">Les</a></li>@endif
                 </ul></section>
         @endif

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -45,7 +46,7 @@ class UserController extends Controller
             AccountController::endSessions($user);
         }
 
-        if ($approvedNow) {
+        if ($approvedNow && $user->email) {
             try {
                 Mail::raw("Hei!\n\nKontoen din hos DDTN er godkjent. Du kan logge inn her:\n".route('login')."\n\nHilsen DDTN",
                     fn ($mail) => $mail->to($user->email)->subject('Kontoen din er godkjent'));
@@ -57,6 +58,27 @@ class UserController extends Controller
         return back()->with('status', $user->name.' er oppdatert.');
     }
 
+    public function show(User $user)
+    {
+        return view('admin.user', ['user' => $user]);
+    }
+
+    /** Viser hele fødselsnummeret én gang. Oppslaget logges. */
+    public function reveal(User $user)
+    {
+        AuditLog::record("Viste fødselsnummeret til konto #{$user->id}");
+
+        return response()->view('admin.user', ['user' => $user, 'revealed' => true])->header('Cache-Control', 'no-store');
+    }
+
+    public function passwordLink(User $user)
+    {
+        abort_unless($user->isActive(), 404);
+        AuditLog::record("Laget passordlenke for konto #{$user->id}");
+
+        return response()->view('admin.user', ['user' => $user, 'link' => AuthController::passwordLink($user)])->header('Cache-Control', 'no-store');
+    }
+
     public function destroy(Request $request, User $user)
     {
         if ($user->is($request->user())) {
@@ -65,6 +87,6 @@ class UserController extends Controller
         AuditLog::record("Slettet konto #{$user->id}");
         AccountController::deleteUser($user);
 
-        return back()->with('status', 'Kontoen er slettet.');
+        return redirect()->route('admin.users')->with('status', 'Kontoen er slettet.');
     }
 }

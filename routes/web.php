@@ -47,6 +47,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/nytt-passord', [AuthController::class, 'reset'])->middleware('throttle:10,10')->name('password.update');
 });
 
+Route::get('/passordlenke/{user}', [AuthController::class, 'showLinkReset'])->middleware('throttle:20,10')->name('password.link');
+Route::post('/passordlenke/{user}', [AuthController::class, 'linkReset'])->middleware('throttle:10,10');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logg-ut', [AuthController::class, 'logout'])->name('logout');
     Route::get('/medlemmer', [PageController::class, 'members'])->name('members');
@@ -71,6 +74,9 @@ Route::middleware(['auth', 'role:editor'])->prefix('admin')->name('admin.')->gro
 
     Route::middleware('role:admin')->group(function () {
         Route::get('/medlemmer', [Admin\UserController::class, 'index'])->name('users');
+        Route::get('/medlemmer/{user}', [Admin\UserController::class, 'show'])->name('users.show');
+        Route::post('/medlemmer/{user}/fodselsnummer', [Admin\UserController::class, 'reveal'])->name('users.reveal');
+        Route::post('/medlemmer/{user}/passordlenke', [Admin\UserController::class, 'passwordLink'])->name('users.password');
         Route::put('/medlemmer/{user}', [Admin\UserController::class, 'update'])->name('users.update');
         Route::delete('/medlemmer/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
         Route::get('/sider', [Admin\PageController::class, 'index'])->name('pages');

@@ -7,15 +7,17 @@ use Illuminate\Console\Command;
 
 class MakeAdmin extends Command
 {
-    protected $signature = 'ddtn:admin {email : E-posten til en registrert bruker}';
+    protected $signature = 'ddtn:admin {konto : E-post eller kontonummer til en registrert bruker}';
 
     protected $description = 'Gjør en registrert bruker til aktiv administrator';
 
     public function handle(): int
     {
-        $user = User::where('email', mb_strtolower($this->argument('email')))->first();
+        $user = ctype_digit($this->argument('konto'))
+            ? User::find($this->argument('konto'))
+            : User::where('email', mb_strtolower($this->argument('konto')))->first();
         if (! $user) {
-            $this->error('Fant ingen bruker med den e-posten. Registrer kontoen på nettsiden først.');
+            $this->error('Fant ingen bruker med den e-posten eller det kontonummeret. Registrer kontoen på nettsiden først.');
 
             return self::FAILURE;
         }
